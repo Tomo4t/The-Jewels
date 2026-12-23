@@ -1,20 +1,95 @@
 /* ==========================================================================
-   Home: updates panel, latest chapter and continue-reading cards
+   Home: the welcome, the chapter cards and the updates panel
    ========================================================================== */
 
 /* === Layout === */
 .home-layout {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: clamp(2.5rem, 6vw, 4rem);
   padding: clamp(1rem, 4vw, 2rem);
 }
 
-.home-sections {
+/* === Welcome === */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  width: 100%;
+  max-width: 66rem;
+  margin: 0 auto;
+  padding-top: clamp(0rem, 2vw, 1.5rem);
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(4rem, 10.5vw, 8.25rem);
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  /* One word to a line, however wide the column. */
+  max-width: 4.2em;
+  color: var(--color-updates-heading);
+  text-shadow:
+    0.012em 0.012em 0 var(--title-shadow),
+    0.024em 0.024em 0 var(--title-shadow),
+    0.036em 0.036em 0 var(--title-shadow),
+    0.048em 0.048em 0 var(--title-shadow);
+}
+
+.hero-tagline {
+  margin: 1.4rem 0 1.6rem;
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-weight: 600;
+  color: var(--color-updates-text);
+  /* The page stays left to right in Arabic, but the sentence should not. */
+  unicode-bidi: plaintext;
+  text-align: left;
+}
+
+.hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
-  justify-content: space-between;
+  gap: 0.9rem;
+  /* On the row, because the buttons' own shadows would be clipped with them. */
+  filter: drop-shadow(0 4px 0 rgb(0 0 0 / 22%));
+}
+
+.hero-art {
+  max-width: 32rem;
+  width: 100%;
+  justify-self: center;
+  filter: drop-shadow(0 14px 18px rgb(0 0 0 / 22%));
+}
+
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: 0.75rem;
+  }
+
+  .hero-art {
+    order: -1;
+    max-width: min(17rem, 68vw);
+  }
+
+  .hero-title {
+    margin-inline: auto;
+    font-size: clamp(4rem, 21vw, 6rem);
+  }
+
+  .hero-tagline {
+    margin: 1rem 0 1.2rem;
+    text-align: center;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
 }
 
 /* Both cards share the row evenly. `flex-basis: 0` rather than a pixel basis,
@@ -25,12 +100,8 @@
   flex: 1 1 0;
   min-width: 0;
   max-width: 19rem;
-}
-
-@media (max-width: 768px) {
-  .home-sections {
-    flex-direction: column;
-  }
+  position: relative;
+  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 24%));
 }
 
 .updates-box {
@@ -39,7 +110,7 @@
   border-radius: 10px;
   box-shadow: var(--shadow, 0 0 10px rgba(0, 0, 0, 0.1));
   max-width: 44rem;
-  margin: 0 auto 2rem auto; /* top: 0, bottom: 2rem, horizontal: auto (centered) */
+  margin: 0 auto;
   width: 100%;
 }
 /* Continue reading and Latest chapter stay side by side at every width, so
@@ -121,18 +192,6 @@
   background: var(--color-accent);
 }
 
-.cover-card {
-  display: block;
-  position: relative;
-  width: 100%;
-  max-width: 19rem;
-  margin: 0 auto;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-  text-decoration: none;
-}
-
 .cover-img {
   width: 100%;
   height: auto;
@@ -201,19 +260,32 @@
 }
 
 .cover-card {
+  --cut: 1.5rem;
   display: block;
-  position: relative;
   width: 100%;
   max-width: 19rem;
   margin: 0 auto;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
+  padding: 5px;
+  background: var(--ink);
+  text-decoration: none;
   transition: transform var(--transition-base);
+}
+
+.cover-face {
+  --cut: 1.35rem;
+  position: relative;
+  display: block;
+  overflow: hidden;
 }
 
 .cover-card:hover {
   transform: translateY(-4px);
+}
+
+.cover-card:focus-visible {
+  outline: none;
+  border-radius: 0;
+  background: var(--color-focus);
 }
 
 .cover-title {

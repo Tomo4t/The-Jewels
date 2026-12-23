@@ -83,7 +83,8 @@ async function bootstrap() {
 
   bindGlobalSounds();
   initNavbar();
-  initParticles({ count: 60, color: 'rgba(255,255,255,0.3)', minSize: 1, maxSize: 3, speed: 0.6 });
+  // Plain dust behind the comic itself, so nothing competes with the pages.
+  initParticles({ calm: () => currentRouteName() === 'reader' });
 
   // The session check is not on the critical path — the comic reads fine
   // without it, so the router starts immediately and the navbar catches up.
