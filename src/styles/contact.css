@@ -73,7 +73,9 @@ html.dark {
 }
 
 .contact-email a {
-  color: var(--color-accent);
+  /* The accent is a surface colour: as text on this background it measured 2:1,
+     and this is the one line on the page somebody has to be able to read. */
+  color: var(--color-link);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: border-color 0.2s ease;

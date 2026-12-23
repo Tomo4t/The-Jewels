@@ -83,6 +83,7 @@ html.dark .legal-section h2 {
 
 .legal-page a {
   color: var(--color-footer-link);
+  text-decoration: underline;
   text-underline-offset: 2px;
 }
 

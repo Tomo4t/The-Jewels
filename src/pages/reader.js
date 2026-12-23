@@ -2,10 +2,11 @@ import { escapeHTML, announce, prefersReducedMotion } from '../lib/dom.js';
 import { t, currentLanguage, formatDateTime, LANGUAGES, LANGUAGE_NAMES } from '../lib/i18n.js';
 import { read, write, writeJSON, KEYS } from '../lib/store.js';
 import { play } from '../lib/sound.js';
-import { syncHash, buildHash } from '../router.js';
-import api, { ApiError } from '../lib/api.js';
+import { syncHash, buildHash, navigate } from '../router.js';
+import api, { ApiError, isApiAvailable } from '../lib/api.js';
 import session from '../lib/session.js';
 import { mountComments } from '../components/comments.js';
+import { toastError, toastSuccess } from '../components/toast.js';
 
 /**
  * The chapter reader.
@@ -44,7 +45,19 @@ function applyZoom(percent) {
   document.querySelector('.reader-wrapper')?.style.setProperty('--reader-zoom', percent / 100);
 }
 
+/**
+ * How a chapter opens for somebody who has never picked a mode.
+ *
+ * An open book is two pages wide, so on a phone each of them gets half the
+ * screen -- about the size of a playing card, with lettering to match. A column
+ * gives a page the full width, which is how a comic is read on a phone anyway.
+ */
+const defaultMode = () => (window.matchMedia('(max-width: 640px)').matches ? 'scroll' : 'flip');
+
 let state = null;
+// Counts the chapters asked for, so an answer that arrives after the reader has
+// already asked for another one can tell that it is late.
+let asked = 0;
 
 export function title(params) {
   return state?.chapter?.title || `${t('chapters.chapter', { n: params.chapter || 1 })}`;
@@ -76,6 +89,8 @@ async function languagesWithChapter(number, except) {
 export async function render(params) {
   const lang = params.lang && params.lang.length === 2 ? params.lang : currentLanguage();
   const number = Number(params.chapter) || 1;
+  asked += 1;
+  const ticket = asked;
 
   let chapter;
   try {
@@ -84,6 +99,7 @@ export async function render(params) {
     // A chapter with a date still to come answers 403 rather than 404, because
     // it does exist -- saying "not found" to someone who followed a countdown
     // would read as the page being broken.
+    setFocus(false);
     const notOut = err instanceof ApiError && err.code === 'not_released_yet';
     const when = notOut && err.details?.releaseAt ? formatDateTime(err.details.releaseAt) : null;
 
@@ -118,10 +134,15 @@ export async function render(params) {
     `;
   }
 
+  // Two quick presses of "next" and the first answer can come in second. The
+  // router is already not going to show it, and it must not become the state
+  // that the chapter now on screen is reading from.
+  if (ticket !== asked) return '';
+
   const total = chapter.pages.length;
   const startPage = Math.max(0, Math.min(Number(params.page) || 0, Math.max(0, total - 1)));
-  const savedMode = read(KEYS.readerMode, 'flip');
-  const mode = MODES.includes(savedMode) ? savedMode : 'flip';
+  const savedMode = read(KEYS.readerMode, null);
+  const mode = MODES.includes(savedMode) ? savedMode : defaultMode();
 
   state = { lang, number, chapter, total, page: startPage, mode, cleanups: [] };
 
@@ -170,6 +191,8 @@ export async function render(params) {
       </div>
     </div>
 
+    <nav class="chapter-nav" id="chapter-nav" aria-label="${escapeHTML(t('chapters.title'))}"></nav>
+
     <section class="comments-section" id="comments-section" aria-labelledby="comments-heading">
       <h2 id="comments-heading">${escapeHTML(t('comments.title'))}</h2>
       <div id="comments-root"><div class="skeleton skeleton--block"></div></div>
@@ -183,21 +206,163 @@ export async function mount(params, outlet) {
   renderMode(state.mode);
   bindToolbar();
   const unbindInput = bindInput();
+  if (inFocus()) {
+    // Carried over from the chapter before: see advance().
+    keepFocus = false;
+    markFocusButton(true);
+    watchIdle();
+  }
 
-  const unmountComments = await mountComments(document.getElementById('comments-root'), {
+  // Neither of these is waited for. The comic is ready now, and until this
+  // returns there is nothing the router can call to take the listeners above
+  // off again -- so waiting on the comments left a window in which leaving the
+  // page left the arrow keys behind.
+  drawChapterNav();
+  let left = false;
+  let unmountComments = null;
+  mountComments(document.getElementById('comments-root'), {
     lang: state.lang,
     chapter: state.number,
-  });
+  })
+    .then((unmount) => {
+      if (left) unmount?.();
+      else unmountComments = unmount;
+    })
+    .catch((err) => console.error('[reader] the comments could not be shown', err));
 
   void params;
   void outlet;
 
   return () => {
+    left = true;
     unbindInput();
     unmountComments?.();
     runCleanups();
     state = null;
   };
+}
+
+// --- the chapters either side ---------------------------------------------
+
+/**
+ * Previous, share, next.
+ *
+ * A chapter used to simply stop. The way on was back up to the bar, onto the
+ * shelf, and working out which one you had just read.
+ */
+async function drawChapterNav() {
+  const here = state;
+  let chapters = [];
+  try {
+    ({ chapters } = await api.chapters(here.lang));
+  } catch {
+    chapters = [];
+  }
+  if (state !== here) return;
+
+  const shelf = chapters.filter((chapter) => !chapter.archived);
+  const readable = shelf.filter((chapter) => chapter.released !== false);
+  here.previous = readable.filter((chapter) => chapter.number < here.number).at(-1) || null;
+  here.next = readable.find((chapter) => chapter.number > here.number) || null;
+  const coming = shelf.find(
+    (chapter) => chapter.released === false && chapter.number > here.number
+  );
+
+  const nav = document.getElementById('chapter-nav');
+  if (!nav) return;
+
+  const step = (chapter, label, side) => `
+    <a class="chapter-step chapter-step--${side}" data-sound="ui"
+       href="${buildHash('reader', { lang: here.lang, chapter: chapter.number, page: 0 })}">
+      <img src="${escapeHTML(chapter.cover)}" alt="" width="480" height="711"
+           loading="lazy" decoding="async">
+      <span class="chapter-step-text">
+        <span class="chapter-step-label">${escapeHTML(label)}</span>
+        <span class="chapter-step-title">${escapeHTML(chapter.title)}</span>
+      </span>
+    </a>`;
+
+  const note = (label, text) => `
+    <p class="chapter-step chapter-step--next chapter-step--note">
+      <span class="chapter-step-text">
+        ${label ? `<span class="chapter-step-label">${escapeHTML(label)}</span>` : ''}
+        <span>${escapeHTML(text)}</span>
+      </span>
+    </p>`;
+
+  let onward = '';
+  if (here.next) onward = step(here.next, t('reader.nextChapter'), 'next');
+  else if (coming) {
+    const when = coming.releaseAt ? formatDateTime(coming.releaseAt) : '';
+    onward = note(t('chapters.comingSoon'), [coming.title, when].filter(Boolean).join(' · '));
+  } else if (readable.length) onward = note('', t('reader.caughtUp'));
+
+  nav.innerHTML = `
+    ${here.previous ? step(here.previous, t('reader.previousChapter'), 'previous') : ''}
+    <button type="button" class="button chapter-share" id="share-btn" data-sound="ui">
+      ${escapeHTML(t('reader.share'))}
+    </button>
+    ${onward}`;
+  nav.querySelector('#share-btn').addEventListener('click', shareChapter);
+  drawColumnEnd();
+}
+
+/** The way on, at the bottom of the column, for a reader who scrolled to it. */
+function drawColumnEnd() {
+  const column = document.getElementById('Wepcomic-inner');
+  if (!column || !state?.next || column.querySelector('.column-end')) return;
+  column.insertAdjacentHTML(
+    'beforeend',
+    `<a class="column-end" data-sound="ui" href="${buildHash('reader', {
+      lang: state.lang,
+      chapter: state.next.number,
+      page: 0,
+    })}">
+      <span class="chapter-step-label">${escapeHTML(t('reader.nextChapter'))}</span>
+      <span class="chapter-step-title">${escapeHTML(state.next.title)}</span>
+    </a>`
+  );
+  column.querySelector('.column-end').addEventListener('click', () => {
+    keepFocus = inFocus();
+  });
+}
+
+/** Turning past the last page opens the next chapter, if it is out. */
+function advance() {
+  if (!state?.next) return;
+  keepFocus = inFocus();
+  play('flip');
+  navigate('reader', { lang: state.lang, chapter: state.next.number, page: 0 });
+}
+
+/**
+ * The phone's own share sheet where there is one, the clipboard otherwise.
+ *
+ * The address is /read/..., not the one in the bar: everything after a # stays
+ * in the browser, so that link previews as the front page wherever it is pasted.
+ */
+async function shareChapter() {
+  const { lang, number, chapter } = state;
+  const url = isApiAvailable()
+    ? `${window.location.origin}/read/${lang}/${number}`
+    : `${window.location.origin}/${buildHash('reader', { lang, chapter: number, page: 0 })}`;
+
+  if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share({ title: chapter.title, url });
+      return;
+    } catch (err) {
+      // Closing the sheet is an answer, not a failure.
+      if (err.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(url);
+    toastSuccess(t('reader.linkCopied'));
+  } catch {
+    toastError(t('reader.linkNotCopied'));
+  }
 }
 
 // --- shared helpers -------------------------------------------------------
@@ -283,7 +448,6 @@ function renderMode(mode) {
 
   runCleanups();
   state.mode = mode;
-  write(KEYS.readerMode, mode);
   book.dataset.mode = mode;
   wrapper?.setAttribute('data-mode', mode);
 
@@ -300,6 +464,7 @@ function renderMode(mode) {
   else if (mode === 'scroll') renderScroll(book);
   else renderCard(book);
 
+  drawColumnEnd();
   updateLazyImages();
 }
 
@@ -309,11 +474,11 @@ function renderMode(mode) {
  * so a pair of page buttons under the column is just clutter -- but the
  * keyboard and swipe handlers still read them off `state.actions`.
  */
-function navButtons(onPrev, onNext, { visible = true } = {}) {
+function navButtons(onPrev, onNext, { visible = true, jump = null } = {}) {
   const wrapper = document.querySelector('.reader-wrapper');
   if (!wrapper) return;
 
-  state.actions = { prev: onPrev, next: onNext };
+  state.actions = { prev: onPrev, next: onNext, jump };
   if (!visible) return;
 
   const nav = document.createElement('div');
@@ -386,7 +551,10 @@ function renderFlip(book) {
   };
 
   const next = () => {
-    if (flipped >= sheets) return;
+    if (flipped >= sheets) {
+      advance();
+      return;
+    }
     flipped += 1;
     play('flip');
     apply();
@@ -438,6 +606,10 @@ function renderScroll(book) {
   const inner = document.createElement('div');
   inner.className = 'Wepcomic-inner';
   inner.id = 'Wepcomic-inner';
+  // It scrolls, so it has to be reachable by somebody scrolling with a keyboard.
+  inner.tabIndex = 0;
+  inner.setAttribute('role', 'region');
+  inner.setAttribute('aria-label', state.chapter.title);
 
   inner.innerHTML = state.chapter.pages
     .map(
@@ -477,14 +649,41 @@ function renderScroll(book) {
 
     inner.scrollTo({
       top: Math.max(0, top - slack),
-      behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto',
+      // 'instant' and not 'auto': auto defers to the stylesheet, which says
+      // smooth. Opening a chapter at page 5 then began a slow scroll from page
+      // 1, the observer below reported each page it passed, and the first of
+      // those reports replaced page 5 as the place to go -- so "continue
+      // reading" landed on page 1 and saved that as where the reader was.
+      behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'instant',
     });
   };
 
+  // True while the column is gliding to a page it was sent to. The pages it
+  // passes on the way are not where the reader is, and reporting them meant a
+  // second press of the arrow counted from wherever the glide had got to.
+  let gliding = false;
+  // True until the chapter has finished arriving: see pin() below.
+  let settling = true;
+  let glideTimer = null;
+  const landed = () => {
+    gliding = false;
+    window.clearTimeout(glideTimer);
+  };
+  state.cleanups.push(() => window.clearTimeout(glideTimer));
+
   const goTo = (index) => {
-    if (index < 0 || index >= state.total) return;
+    if (index >= state.total) {
+      advance();
+      return;
+    }
+    if (index < 0) return;
     // No flip sound here. Nothing is being turned in scroll mode -- the column
     // just moves -- so the sound described something that was not happening.
+    settling = false;
+    gliding = true;
+    window.clearTimeout(glideTimer);
+    // For a browser without scrollend, and for a glide of no distance at all.
+    glideTimer = window.setTimeout(landed, 1000);
     scrollToPage(index, { smooth: true });
     setPage(index, { announcePage: true });
   };
@@ -492,12 +691,13 @@ function renderScroll(book) {
   navButtons(
     () => goTo(state.page - 1),
     () => goTo(state.page + 1),
-    { visible: false }
+    { visible: false, jump: goTo }
   );
 
   // Track which page is in view without hammering the main thread on scroll.
   const observer = new IntersectionObserver(
     (entries) => {
+      if (gliding) return;
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
@@ -513,7 +713,6 @@ function renderScroll(book) {
   // default ratio), so the column has its true height immediately and landing
   // on a page is accurate. Once an image is in, it publishes its own exact
   // ratio, and the pane re-pins in case that moved anything above the target.
-  let settling = true;
   const pin = () => settling && scrollToPage(state.page);
 
   inner.querySelectorAll('img.page-iner').forEach((img) => {
@@ -533,11 +732,15 @@ function renderScroll(book) {
   // late-loading image can never drag them back to where they started.
   const release = () => {
     settling = false;
+    landed();
   };
-  inner.addEventListener('pointerdown', release, { once: true, passive: true });
-  inner.addEventListener('wheel', release, { once: true, passive: true });
-  inner.addEventListener('touchstart', release, { once: true, passive: true });
-  const releaseTimer = window.setTimeout(release, 1500);
+  inner.addEventListener('scrollend', landed, { passive: true });
+  inner.addEventListener('pointerdown', release, { passive: true });
+  inner.addEventListener('wheel', release, { passive: true });
+  inner.addEventListener('touchstart', release, { passive: true });
+  const releaseTimer = window.setTimeout(() => {
+    settling = false;
+  }, 1500);
   state.cleanups.push(() => window.clearTimeout(releaseTimer));
 }
 
@@ -566,7 +769,10 @@ function renderCard(book) {
       apply();
     },
     () => {
-      if (state.page >= state.total - 1) return;
+      if (state.page >= state.total - 1) {
+        advance();
+        return;
+      }
       state.page += 1;
       play('flip');
       apply();
@@ -607,6 +813,10 @@ function renderCard(book) {
 const IDLE_AFTER = 2500;
 let idleTimer = null;
 let unwatchIdle = null;
+
+// Set just before moving on to the next chapter from inside focus mode, so that
+// leaving this one does not drop out of fullscreen on the way.
+let keepFocus = false;
 
 const inFocus = () => document.documentElement.classList.contains('reading-focus');
 
@@ -649,18 +859,21 @@ function stopWatchingIdle() {
   unwatchIdle = null;
 }
 
+function markFocusButton(on) {
+  const btn = document.getElementById('focus-btn');
+  if (!btn) return;
+  const label = t(on ? 'reader.exitFocus' : 'reader.focusMode');
+  btn.setAttribute('aria-pressed', String(on));
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+}
+
 function setFocus(on) {
+  keepFocus = false;
   if (inFocus() === on) return;
 
   document.documentElement.classList.toggle('reading-focus', on);
-
-  const btn = document.getElementById('focus-btn');
-  if (btn) {
-    const label = t(on ? 'reader.exitFocus' : 'reader.focusMode');
-    btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', label);
-    btn.title = label;
-  }
+  markFocusButton(on);
 
   if (on) {
     // Rejected on iOS, and whenever the click that got here was not counted as
@@ -680,6 +893,9 @@ function bindToolbar() {
   document.querySelectorAll('.mode-btn[data-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (btn.dataset.mode === state.mode) return;
+      // Remembered here, where it is a choice, and nowhere else -- saving the
+      // default on arrival would make it look like one from then on.
+      write(KEYS.readerMode, btn.dataset.mode);
       renderMode(btn.dataset.mode);
     });
   });
@@ -712,6 +928,10 @@ function bindInput() {
       return;
     }
 
+    // With a modifier held these belong to the browser: Ctrl+F is find, and
+    // Alt+Left is back. Answering them here took both away.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
     if (!state?.actions) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -722,9 +942,14 @@ function bindInput() {
     } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
       event.preventDefault();
       state.actions.prev();
-    } else if (event.key === 'Home') {
+    } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
-      renderMode(state.mode);
+      const index = event.key === 'Home' ? 0 : state.total - 1;
+      if (state.actions.jump) state.actions.jump(index);
+      else {
+        setPage(index, { announcePage: true });
+        renderMode(state.mode);
+      }
     } else if (event.key === 'f' || event.key === 'F') {
       event.preventDefault();
       setFocus(!inFocus());
@@ -775,8 +1000,10 @@ function bindInput() {
     book?.removeEventListener('touchstart', onTouchStart);
     book?.removeEventListener('touchend', onTouchEnd);
     // Navigating away while focused would otherwise leave the class on <html>
-    // and every other page laid out for a reader that is no longer there.
-    setFocus(false);
+    // and every other page laid out for a reader that is no longer there. The
+    // next chapter is the exception: the reader is still there.
+    if (keepFocus) stopWatchingIdle();
+    else setFocus(false);
   };
 }
 

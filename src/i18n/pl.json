@@ -80,7 +80,13 @@
     "focusLeft": "Tryb skupienia wyłączony.",
     "zoom": "Powiększenie",
     "notTranslated": "Ten rozdział nie został jeszcze przetłumaczony na {language}.",
-    "readIn": "Przeczytaj w {language}"
+    "readIn": "Przeczytaj w {language}",
+    "previousChapter": "Poprzedni rozdział",
+    "nextChapter": "Następny rozdział",
+    "share": "Udostępnij ten rozdział",
+    "linkCopied": "Skopiowano link.",
+    "linkNotCopied": "Nie udało się skopiować linku.",
+    "caughtUp": "Jesteś na bieżąco. Nowe rozdziały pojawią się tutaj."
   },
   "contact": {
     "title": "Wszystkie oficjalne profile twórcy",

@@ -126,11 +126,12 @@ async function savedProgress(lang) {
   return local;
 }
 
-function coverCard({ href, image, label, title: caption, alt }) {
+function coverCard({ href, image, label, title: caption, alt, eager = false }) {
   return `
     <a class="cover-card" href="${href}">
       <img src="${escapeHTML(image)}" alt="${escapeHTML(alt)}" class="cover-img"
-           loading="lazy" decoding="async">
+           width="480" height="711" decoding="async"
+           ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
       <span class="cover-title">
         <span class="cover-label">${escapeHTML(label)}</span>
         <span class="cover-name">${escapeHTML(caption)}</span>
@@ -150,8 +151,11 @@ async function mountChapterCards(lang) {
     chapters = [];
   }
 
-  // Latest chapter
-  const latest = chapters[chapters.length - 1];
+  // Latest chapter that can be opened. The list also carries the ones still
+  // counting down, and offering one of those here sent people to a page that
+  // told them to come back later.
+  const out = chapters.filter((chapter) => chapter.released !== false && !chapter.archived);
+  const latest = out[out.length - 1];
   if (latest && latestHost) {
     latestHost.innerHTML = coverCard({
       href: buildHash('reader', { lang, chapter: latest.number, page: 0 }),
@@ -159,6 +163,7 @@ async function mountChapterCards(lang) {
       label: t('home.latestChapter'),
       title: latest.title,
       alt: latest.title,
+      eager: true,
     });
   } else if (latestHost) {
     latestHost.innerHTML = `<p class="empty-note">${escapeHTML(t('chapters.empty'))}</p>`;
@@ -168,10 +173,28 @@ async function mountChapterCards(lang) {
   const progress = await savedProgress(lang);
   if (!progress || !continueHost) return;
 
-  const chapter = chapters.find((c) => c.number === Number(progress.chapter));
+  const chapter = out.find((c) => c.number === Number(progress.chapter));
   if (!chapter || !chapter.pages) return;
 
   const page = Math.max(0, Math.min(Number(progress.page) || 0, chapter.pages - 1));
+
+  // Finished that one: carrying on means the chapter after it, not the last
+  // page of something already read.
+  const following = out.find((c) => c.number > chapter.number);
+  if (page === chapter.pages - 1 && following) {
+    // Already on the page, as the latest: the same book twice helps nobody.
+    if (following === latest) return;
+    continueHost.hidden = false;
+    continueHost.innerHTML = coverCard({
+      href: buildHash('reader', { lang, chapter: following.number, page: 0 }),
+      image: following.cover,
+      label: t('reader.nextChapter'),
+      title: following.title,
+      alt: following.title,
+    });
+    return;
+  }
+
   if (page === 0) return; // nothing meaningful to resume
 
   let detail;

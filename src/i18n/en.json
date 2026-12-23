@@ -80,7 +80,13 @@
     "focusLeft": "Focus mode off.",
     "zoom": "Zoom",
     "notTranslated": "This chapter has not been translated into {language} yet.",
-    "readIn": "Read it in {language}"
+    "readIn": "Read it in {language}",
+    "previousChapter": "Previous chapter",
+    "nextChapter": "Next chapter",
+    "share": "Share this chapter",
+    "linkCopied": "Link copied.",
+    "linkNotCopied": "Could not copy the link.",
+    "caughtUp": "You are all caught up. New chapters appear here."
   },
   "contact": {
     "title": "All official socials for the creator",

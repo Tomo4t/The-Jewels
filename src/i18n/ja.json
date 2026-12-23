@@ -80,7 +80,13 @@
     "focusLeft": "集中モードをオフにしました。",
     "zoom": "表示の大きさ",
     "notTranslated": "この章はまだ {language} に翻訳されていません。",
-    "readIn": "{language} で読む"
+    "readIn": "{language} で読む",
+    "previousChapter": "前の章",
+    "nextChapter": "次の章",
+    "share": "この章を共有",
+    "linkCopied": "リンクをコピーしました。",
+    "linkNotCopied": "リンクをコピーできませんでした。",
+    "caughtUp": "最新話まで読み終わりました。新しい章はここに表示されます。"
   },
   "contact": {
     "title": "作者の公式SNS一覧",

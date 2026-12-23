@@ -39,6 +39,10 @@ export async function mountComments(root, { lang, chapter }) {
   };
 
   const draw = () => {
+    // The reader moved on while this was loading. The thread belongs to a page
+    // that is gone, but the heading below is found by id and would be the next
+    // chapter's.
+    if (!root.isConnected) return;
     root.replaceChildren();
     root.append(composer({ lang, chapter, parentId: null, onPosted: refresh }));
 
