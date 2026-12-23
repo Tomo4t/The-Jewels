@@ -7,7 +7,15 @@
  * is down) — only accounts and comments need the API to exist.
  */
 
-let apiReachable = null;
+/**
+ * True on a copy of the site made by scripts/export-static.js, which says so in
+ * its own markup. There is no server to find out about, so nothing is spent on
+ * asking: without this every visit began with two requests that could only fail.
+ */
+export const isStaticSite =
+  document.querySelector('meta[name="hosting"]')?.getAttribute('content') === 'static';
+
+let apiReachable = isStaticSite ? false : null;
 
 export class ApiError extends Error {
   constructor(status, code, message, details, { fromApi = true } = {}) {
@@ -24,6 +32,8 @@ export class ApiError extends Error {
 }
 
 async function request(path, { method = 'GET', body, signal, raw = false } = {}) {
+  if (isStaticSite) throw new Error('This copy of the site has no server.');
+
   const options = { method, credentials: 'same-origin', signal, headers: {} };
 
   if (body instanceof FormData) {
@@ -78,8 +88,6 @@ async function withFallback(apiCall, staticCall) {
   }
 }
 
-export const isApiAvailable = () => apiReachable !== false;
-
 // --- static fallbacks -----------------------------------------------------
 
 const fetchJSON = async (url) => {
@@ -101,17 +109,18 @@ async function staticChapters(lang) {
   for (let n = 1; n <= count; n += 1) {
     try {
       const meta = await fetchJSON(`/content/chapters/${lang}/chapter${n}/meta.json`);
-      const ext = meta.ext || 'jpg';
       chapters.push({
         number: n,
         title: meta.title || `Chapter ${n}`,
         description: meta.description || '',
         pages: Number(meta.pages) || 0,
         publishedAt: meta.publishedAt || null,
-        cover: `/content/chapters/${lang}/chapter${n}/page0.${ext}`,
+        released: true,
+        cover: `/covers/${lang}/${n}.webp`,
       });
     } catch {
-      break;
+      // Not exported: scheduled, or put away. The ones after it still are.
+      continue;
     }
   }
   return { lang, chapters };
@@ -119,18 +128,16 @@ async function staticChapters(lang) {
 
 async function staticChapter(lang, number) {
   const meta = await fetchJSON(`/content/chapters/${lang}/chapter${number}/meta.json`);
-  const ext = meta.ext || 'jpg';
-  const total = Number(meta.pages) || 0;
+  const files =
+    meta.files ||
+    Array.from({ length: Number(meta.pages) || 0 }, (_, i) => `page${i}.${meta.ext || 'jpg'}`);
   return {
     lang,
     number,
     title: meta.title || `Chapter ${number}`,
     description: meta.description || '',
     publishedAt: meta.publishedAt || null,
-    pages: Array.from(
-      { length: total },
-      (_, i) => `/content/chapters/${lang}/chapter${number}/page${i}.${ext}`
-    ),
+    pages: files.map((file) => `/content/chapters/${lang}/chapter${number}/${file}`),
     commentCount: 0,
   };
 }

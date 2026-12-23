@@ -129,7 +129,15 @@ const SECTIONS = [
           <strong>Google</strong>, only if you choose to sign in with Google, and
           only for the sign-in itself.
         </li>
-        <li><strong>Railway</strong> hosts the site and its database.</li>
+        <li>
+          <strong>GitHub</strong> hosts the site. Accounts and comments are
+          switched off for now, so nothing new is being stored.
+        </li>
+        <li>
+          <strong>Railway</strong> hosted the site before that. The database of
+          accounts and comments made there stays with them, switched off, until
+          it is moved or deleted.
+        </li>
         <li>
           <strong>Porkbun</strong> runs the domain and forwards tomojw.com to
           www.tomojw.com.

@@ -2,7 +2,7 @@ import { el, escapeHTML, textToHTML } from '../lib/dom.js';
 import { t, formatRelative } from '../lib/i18n.js';
 import { buildHash } from '../router.js';
 import session from '../lib/session.js';
-import api, { ApiError } from '../lib/api.js';
+import api, { ApiError, isStaticSite } from '../lib/api.js';
 import { confirmDialog } from './modal.js';
 import { toastError, toastSuccess } from './toast.js';
 
@@ -19,7 +19,9 @@ export async function mountComments(root, { lang, chapter }) {
   if (!session.loaded) await session.refresh();
 
   if (!session.apiAvailable) {
-    root.innerHTML = `<p class="empty-note">${escapeHTML(t('errors.offline'))}</p>`;
+    root.innerHTML = `<p class="empty-note">${escapeHTML(
+      isStaticSite ? t('comments.paused') : t('errors.offline')
+    )}</p>`;
     return () => {};
   }
 

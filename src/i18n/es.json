@@ -176,7 +176,8 @@
     "author": "Autor",
     "moderator": "Moderador",
     "admin": "Administrador",
-    "deletedAuthor": "Cuenta eliminada"
+    "deletedAuthor": "Cuenta eliminada",
+    "paused": "Los comentarios están en pausa por ahora. El cómic está completo aquí."
   },
   "admin": {
     "title": "Panel de administración",

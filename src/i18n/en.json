@@ -176,7 +176,8 @@
     "author": "Author",
     "moderator": "Moderator",
     "admin": "Admin",
-    "deletedAuthor": "Deleted account"
+    "deletedAuthor": "Deleted account",
+    "paused": "Comments are taking a break for now. The comic is all here."
   },
   "admin": {
     "title": "Admin panel",

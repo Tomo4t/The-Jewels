@@ -12,6 +12,7 @@
     "dev:server": "node --watch server/index.js",
     "dev:client": "vite",
     "build": "vite build",
+    "export": "node scripts/export-static.js",
     "start": "NODE_ENV=production node server/index.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

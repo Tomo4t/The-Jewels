@@ -3,7 +3,7 @@ import { t, currentLanguage, formatDateTime, LANGUAGES, LANGUAGE_NAMES } from '.
 import { read, write, writeJSON, KEYS } from '../lib/store.js';
 import { play } from '../lib/sound.js';
 import { syncHash, buildHash, navigate } from '../router.js';
-import api, { ApiError, isApiAvailable } from '../lib/api.js';
+import api, { ApiError } from '../lib/api.js';
 import session from '../lib/session.js';
 import { mountComments } from '../components/comments.js';
 import { toastError, toastSuccess } from '../components/toast.js';
@@ -343,9 +343,7 @@ function advance() {
  */
 async function shareChapter() {
   const { lang, number, chapter } = state;
-  const url = isApiAvailable()
-    ? `${window.location.origin}/read/${lang}/${number}`
-    : `${window.location.origin}/${buildHash('reader', { lang, chapter: number, page: 0 })}`;
+  const url = `${window.location.origin}/read/${lang}/${number}`;
 
   if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
     try {

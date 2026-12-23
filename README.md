@@ -39,15 +39,16 @@ npm run dev
 Runs the API on `:3000` and Vite with hot reload on `:5173`, proxying `/api` and
 `/content` through to the server. Use `http://localhost:5173` while developing.
 
-| Command              | What it does                       |
-| -------------------- | ---------------------------------- |
-| `npm run dev`        | API + Vite dev server together     |
-| `npm run build`      | Build the frontend into `dist/`    |
-| `npm start`          | Run the production server          |
-| `npm test`           | Server and translation tests       |
-| `npm run lint`       | ESLint over the whole project      |
-| `npm run format`     | Prettier                           |
-| `npm run seed:admin` | Create or promote an administrator |
+| Command              | What it does                                    |
+| -------------------- | ----------------------------------------------- |
+| `npm run dev`        | API + Vite dev server together                  |
+| `npm run build`      | Build the frontend into `dist/`                 |
+| `npm run export`     | Turn the build into a site that needs no server |
+| `npm start`          | Run the production server                       |
+| `npm test`           | Server and translation tests                    |
+| `npm run lint`       | ESLint over the whole project                   |
+| `npm run format`     | Prettier                                        |
+| `npm run seed:admin` | Create or promote an administrator              |
 
 ---
 
@@ -77,22 +78,22 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 ## Deployment
 
-### Railway (recommended — no server administration)
+### GitHub Pages (what is running now)
 
-Railway builds straight from the `Dockerfile` and gives the service a public
-HTTPS URL. `railway.json` already sets the builder and the health check.
+Free, and automatic: every push to `main` runs `.github/workflows/pages.yml`,
+which builds the site, writes out every page the server would have answered
+(`npm run export`) and publishes the result. Reading, link previews, the sitemap
+and the feeds all work. Accounts, comments, email and the admin panel do not,
+because those need the server.
 
-1. Push this repo to GitHub.
-2. On [railway.app](https://railway.app), create a project from the repo.
-3. Add a **Volume** to the service with mount path **`/data`**. This is the
-   single most important step — it holds the database and every uploaded
-   chapter. Without it, both are wiped on every redeploy.
-4. Set one variable: `SESSION_SECRET`. Everything else has a sensible default,
-   and `PUBLIC_ORIGIN` is detected from Railway's own domain.
-5. Generate a public domain for the service and open it.
-6. Register — the first account becomes the administrator.
+Chapters come from the `content/` folder in this repository, so publishing one
+means committing it: `content/chapters/<lang>/chapter<n>/` with `page0`,
+`page1`, … and a `meta.json`, and the count for that language in
+`content/config.json`. This repository is public, so do not commit a chapter
+before it is meant to be seen.
 
-Hobby is the cheapest plan that keeps a service always on with a volume.
+The Railway setup that ran the full site is in [`archive/`](archive/README.md),
+with the steps to bring it back.
 
 ### Docker anywhere else
 
@@ -124,7 +125,7 @@ content you have uploaded.
 
 ## Publishing content
 
-Everything happens in `/admin`.
+With the server running, everything happens in `/admin`.
 
 **Chapters.** Pick a language and chapter number, give it a title, then drag the
 page images in. They are ordered by filename and can be dragged to reorder.
