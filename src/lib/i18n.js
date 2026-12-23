@@ -17,6 +17,15 @@ export const LANGUAGE_NAMES = {
   ar: 'العربية',
 };
 
+/**
+ * The scripts the base typeface does not cover, fetched only by somebody reading
+ * in them. The Japanese stylesheet alone is a hundred kilobytes of ranges.
+ */
+const FONTS = {
+  ja: () => import('@fontsource-variable/noto-sans-jp/wght.css'),
+  ar: () => import('@fontsource-variable/noto-sans-arabic/wght.css'),
+};
+
 const cache = new Map();
 let active = 'en';
 let strings = {};
@@ -44,6 +53,9 @@ export async function loadLanguage(lang) {
     const module = await loader();
     cache.set(code, module.default || module);
   }
+
+  // Not waited for: the page is readable in the system's own font until it lands.
+  FONTS[code]?.().catch(() => {});
 
   active = code;
   strings = cache.get(code);

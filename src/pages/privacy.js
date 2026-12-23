@@ -13,7 +13,7 @@ import { t, formatDate } from '../lib/i18n.js';
  * what is stored at sign-up, and server/services/email.js for what is sent.
  */
 
-const UPDATED = '2026-09-14';
+const UPDATED = '2026-12-23';
 
 const SECTIONS = [
   {
@@ -45,12 +45,11 @@ const SECTIONS = [
         receives them.
       </p>
       <p>
-        Two things still happen that are worth naming. The server that hosts the
+        One thing still happens that is worth naming. The server that hosts the
         site sees the ordinary request information every web server sees — your
         IP address, the page you asked for and your browser's identification
-        string — as part of delivering the page. And the site loads its typefaces
-        from Google Fonts, so Google's font servers see your IP address when a
-        page loads.
+        string — as part of delivering the page. Nothing on the page is loaded from
+        anybody else: the typefaces come from this site too.
       </p>
     `,
   },
@@ -128,8 +127,7 @@ const SECTIONS = [
         </li>
         <li>
           <strong>Google</strong>, only if you choose to sign in with Google, and
-          only for the sign-in itself. Google Fonts also serves the site's
-          typefaces to every reader.
+          only for the sign-in itself.
         </li>
         <li><strong>Railway</strong> hosts the site and its database.</li>
         <li>

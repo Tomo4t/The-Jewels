@@ -1,4 +1,5 @@
 /* Order matters: tokens define the variables everything else consumes. */
+@import './fonts.css';
 @import './tokens.css';
 @import './base.css';
 @import './navbar.css';
