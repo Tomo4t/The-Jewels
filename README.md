@@ -86,6 +86,11 @@ which builds the site, writes out every page the server would have answered
 and the feeds all work. Accounts, comments, email and the admin panel do not,
 because those need the server.
 
+The address is set in two places, neither of them in this repository: the custom
+domain under Settings → Pages (`www.tomojw.com`), and a `CNAME` record at the
+registrar from `www` to `tomo4t.github.io`. GitHub ignores a `CNAME` file when a
+workflow does the publishing.
+
 Chapters come from the `content/` folder in this repository, so publishing one
 means committing it: `content/chapters/<lang>/chapter<n>/` with `page0`,
 `page1`, … and a `meta.json`, and the count for that language in

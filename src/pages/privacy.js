@@ -136,7 +136,8 @@ const SECTIONS = [
         <li>
           <strong>Railway</strong> hosted the site before that. The database of
           accounts and comments made there stays with them, switched off, until
-          it is moved or deleted.
+          it is moved or deleted. A backup of it is kept in a private Google
+          Drive.
         </li>
         <li>
           <strong>Porkbun</strong> runs the domain and forwards tomojw.com to
