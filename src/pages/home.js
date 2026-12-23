@@ -4,7 +4,6 @@ import { readJSON, KEYS } from '../lib/store.js';
 import { buildHash } from '../router.js';
 import api from '../lib/api.js';
 import session from '../lib/session.js';
-import { gemCluster, gemMark } from '../lib/gems.js';
 
 export function title() {
   return t('nav.home');
@@ -19,22 +18,20 @@ export function render() {
           <p class="hero-story">${escapeHTML(t('site.story'))}</p>
           <p class="hero-tagline">${escapeHTML(t('site.tagline'))}</p>
           <div class="hero-actions">
-            <a class="gem-button gem-button--primary is-pending" id="hero-read"
+            <a class="button button--primary is-pending" id="hero-read"
                href="${buildHash('chapters')}" data-sound="ui">
               <span>${escapeHTML(t('home.startReading'))}</span>
             </a>
-            <a class="gem-button" href="${buildHash('chapters')}" data-sound="ui">
+            <a class="button" href="${buildHash('chapters')}" data-sound="ui">
               <span>${escapeHTML(t('nav.chapters'))}</span>
             </a>
           </div>
         </div>
-        <div class="hero-art">${gemCluster()}</div>
+        <div class="home-pair">
+          <section class="home-block continue-reading" id="continue" hidden></section>
+          <section class="home-block latest-chapter" id="latest"></section>
+        </div>
       </section>
-
-      <div class="home-pair">
-        <section class="home-block continue-reading" id="continue" hidden></section>
-        <section class="home-block latest-chapter" id="latest"></section>
-      </div>
 
       <section class="updates-box" id="updates" aria-labelledby="updates-heading" hidden>
         <h2 id="updates-heading" data-i18n="home.updates">${escapeHTML(t('home.updates'))}</h2>
@@ -140,17 +137,14 @@ async function savedProgress(lang) {
 function coverCard({ href, image, label, title: caption, alt, eager = false }) {
   return `
     <a class="cover-card" href="${href}">
-      <span class="cover-face">
-        <img src="${escapeHTML(image)}" alt="${escapeHTML(alt)}" class="cover-img"
-             width="480" height="711" decoding="async"
-             ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
-        <span class="cover-title">
-          <span class="cover-label">${escapeHTML(label)}</span>
-          <span class="cover-name">${escapeHTML(caption)}</span>
-        </span>
+      <img src="${escapeHTML(image)}" alt="${escapeHTML(alt)}" class="cover-img"
+           width="480" height="711" decoding="async"
+           ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
+      <span class="cover-title">
+        <span class="cover-label">${escapeHTML(label)}</span>
+        <span class="cover-name">${escapeHTML(caption)}</span>
       </span>
     </a>
-    ${gemMark()}
   `;
 }
 
