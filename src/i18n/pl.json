@@ -176,7 +176,8 @@
     "author": "Autor",
     "moderator": "Moderator",
     "admin": "Administrator",
-    "deletedAuthor": "Usunięte konto"
+    "deletedAuthor": "Usunięte konto",
+    "paused": "Komentarze mają na razie przerwę. Cały komiks jest tutaj."
   },
   "admin": {
     "title": "Panel administratora",

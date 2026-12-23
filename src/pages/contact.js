@@ -5,8 +5,12 @@ import { t } from '../lib/i18n.js';
  * Spelled out rather than only hidden behind a mailto:, because the address is
  * the point -- somebody reading on a phone with no mail client set up still
  * needs to be able to write it down.
+ *
+ * Empty while the mailbox behind it is switched off: an address that nobody
+ * receives is worse than none. Putting contact@tomojw.com back here brings the
+ * line back with it. See archive/README.md.
  */
-const EMAIL = 'contact@tomojw.com';
+const EMAIL = '';
 
 const SOCIALS = [
   { name: 'Instagram', href: 'https://instagram.com/Tomo_4t', icon: 'instagram.svg' },
@@ -38,10 +42,14 @@ export function render() {
             </li>`
         ).join('')}
       </ul>
-      <p class="contact-email">
-        <span data-i18n="contact.email">${escapeHTML(t('contact.email'))}</span>
-        <a href="mailto:${EMAIL}" data-sound="ui">${EMAIL}</a>
-      </p>
+      ${
+        EMAIL
+          ? `<p class="contact-email">
+              <span data-i18n="contact.email">${escapeHTML(t('contact.email'))}</span>
+              <a href="mailto:${EMAIL}" data-sound="ui">${EMAIL}</a>
+            </p>`
+          : ''
+      }
     </div>
   `;
 }

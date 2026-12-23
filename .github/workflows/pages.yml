@@ -1,8 +1,8 @@
 name: Deploy site to GitHub Pages
 
-# Publishes the built frontend plus the published chapters. The site runs in
-# static mode here: the comic reads normally in every language, while accounts
-# and comments stay dark until the Node server is reachable.
+# The free copy of the site, and for now the only one. The comic, link previews,
+# sitemap and feeds all work; accounts, comments and the admin panel need the
+# server, which is put away in archive/.
 
 on:
   push:
@@ -35,9 +35,10 @@ jobs:
       - name: Build the frontend
         run: npm run build
 
-      # The static fallback reads /content directly, so it has to ship too.
-      - name: Copy published content into the site
-        run: cp -r content dist/content
+      - name: Write out every page the server would have answered
+        run: npm run export
+        env:
+          PUBLIC_ORIGIN: https://www.tomojw.com
 
       - uses: actions/configure-pages@v5
 

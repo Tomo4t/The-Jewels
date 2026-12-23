@@ -176,7 +176,8 @@
     "author": "Auteur",
     "moderator": "Modérateur",
     "admin": "Administrateur",
-    "deletedAuthor": "Compte supprimé"
+    "deletedAuthor": "Compte supprimé",
+    "paused": "Les commentaires sont en pause pour le moment. La BD est toujours là, en entier."
   },
   "admin": {
     "title": "Panneau d’administration",

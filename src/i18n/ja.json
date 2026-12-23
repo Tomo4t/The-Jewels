@@ -176,7 +176,8 @@
     "author": "作者",
     "moderator": "モデレーター",
     "admin": "管理者",
-    "deletedAuthor": "削除されたアカウント"
+    "deletedAuthor": "削除されたアカウント",
+    "paused": "コメントは現在お休み中です。漫画はすべてお読みいただけます。"
   },
   "admin": {
     "title": "管理画面",
