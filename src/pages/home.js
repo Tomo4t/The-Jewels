@@ -16,6 +16,7 @@ export function render() {
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <h1 id="hero-title" class="hero-title">${escapeHTML(t('site.title'))}</h1>
+          <p class="hero-story">${escapeHTML(t('site.story'))}</p>
           <p class="hero-tagline">${escapeHTML(t('site.tagline'))}</p>
           <div class="hero-actions">
             <a class="gem-button gem-button--primary is-pending" id="hero-read"

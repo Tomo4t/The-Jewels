@@ -39,10 +39,20 @@
     0.048em 0.048em 0 var(--title-shadow);
 }
 
+.hero-story {
+  margin: 1.4rem 0 0;
+  font-size: clamp(1.2rem, 2.3vw, 1.55rem);
+  font-weight: 700;
+}
+
 .hero-tagline {
-  margin: 1.4rem 0 1.6rem;
-  font-size: clamp(1.1rem, 2vw, 1.35rem);
-  font-weight: 600;
+  margin: 0.35rem 0 1.6rem;
+  font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+  font-weight: 500;
+}
+
+.hero-story,
+.hero-tagline {
   color: var(--color-updates-text);
   /* The page stays left to right in Arabic, but the sentence should not. */
   unicode-bidi: plaintext;
@@ -82,9 +92,17 @@
     font-size: clamp(4rem, 21vw, 6rem);
   }
 
+  .hero-story,
   .hero-tagline {
-    margin: 1rem 0 1.2rem;
     text-align: center;
+  }
+
+  .hero-story {
+    margin-top: 1rem;
+  }
+
+  .hero-tagline {
+    margin-bottom: 1.2rem;
   }
 
   .hero-actions {
