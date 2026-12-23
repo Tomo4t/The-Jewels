@@ -345,7 +345,12 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
 
-  --font-body: 'Noto Sans', 'Noto Sans JP', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Noto Sans JP first, for its Latin letters as well as its kana. A second
+     font-family on <body>, in navbar.css, had been winning over this one, so it
+     is the face everybody has been reading; the two agree now. */
+  --font-body:
+    'Noto Sans JP Variable', 'Noto Sans Arabic Variable', system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
 }
 
 html.dark {
