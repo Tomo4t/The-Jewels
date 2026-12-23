@@ -129,6 +129,23 @@ export const isReleased = (meta, now = Date.now()) => {
   return Number.isNaN(at) ? true : at <= now;
 };
 
+/**
+ * A short string that changes whenever anything about a chapter does.
+ *
+ * Page files keep their names when the author swaps or reorders them, so the
+ * name alone cannot tell a browser its copy is out of date: readers went on
+ * seeing the old page, or half of each, until the cache ran out a week later.
+ * Every edit rewrites meta.json, so its timestamp stands for the whole chapter.
+ */
+export async function chapterVersion(lang, n) {
+  try {
+    const { mtimeMs } = await fs.stat(join(chapterDir(lang, n), 'meta.json'));
+    return Math.round(mtimeMs).toString(36);
+  } catch {
+    return '0';
+  }
+}
+
 export async function readChapterMeta(lang, n) {
   try {
     const raw = await fs.readFile(join(chapterDir(lang, n), 'meta.json'), 'utf8');
@@ -190,7 +207,10 @@ export async function listChapters(lang, { includeHidden = false } = {}) {
       releaseAt: meta.releaseAt,
       released,
       archived: meta.archived,
-      cover: `/content/chapters/${lang}/chapter${n}/page0.jpg`,
+      // Never a path to the page itself: an upload is a WebP and the sample
+      // chapter is a JPEG, and guessing at the extension is what left every
+      // uploaded chapter with a broken picture on the shelf.
+      cover: `/covers/${lang}/${n}.webp?v=${await chapterVersion(lang, n)}`,
     });
   }
   return chapters;
@@ -216,11 +236,8 @@ export async function getChapter(lang, n, { includeHidden = false } = {}) {
     }
   }
 
-  const dir = chapterDir(lang, n);
-  const files = existsSync(dir) ? await fs.readdir(dir) : [];
-  const pageFiles = files
-    .filter((f) => /^page\d+\.(jpg|jpeg|png|webp)$/i.test(f))
-    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+  const pageFiles = await chapterPageFiles(lang, n);
+  const version = await chapterVersion(lang, n);
 
   return {
     lang,
@@ -231,7 +248,7 @@ export async function getChapter(lang, n, { includeHidden = false } = {}) {
     releaseAt: meta.releaseAt,
     released: isReleased(meta),
     archived: meta.archived,
-    pages: pageFiles.map((f) => `/content/chapters/${lang}/chapter${n}/${f}`),
+    pages: pageFiles.map((f) => `/content/chapters/${lang}/chapter${n}/${f}?v=${version}`),
   };
 }
 

@@ -437,7 +437,7 @@ describe('admin', () => {
 
     const chapter = await asAdmin('/api/content/chapters/pl/1');
     assert.equal(chapter.body.pages.length, 2);
-    assert.match(chapter.body.pages[0], /page0\.webp$/);
+    assert.match(chapter.body.pages[0], /page0\.webp\?v=\w+$/);
   });
 
   test('a chapter can be deleted again', async () => {
@@ -1389,8 +1389,8 @@ describe('putting a chapter up, and changing it afterwards', () => {
     const after = await admin('/api/content/chapters/fr/1');
     assert.equal(after.body.pages.length, 3);
     // Renumbered from zero, with no gaps, whatever was kept from where.
-    assert.match(after.body.pages[0], /page0\.webp$/);
-    assert.match(after.body.pages[2], /page2\.webp$/);
+    assert.match(after.body.pages[0], /page0\.webp\?v=\w+$/);
+    assert.match(after.body.pages[2], /page2\.webp\?v=\w+$/);
     // The title survived an operation that only ever talked about pages.
     assert.equal(after.body.title, 'Chapitre un');
   });

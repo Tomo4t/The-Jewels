@@ -44,7 +44,7 @@ Runs the API on `:3000` and Vite with hot reload on `:5173`, proxying `/api` and
 | `npm run dev`        | API + Vite dev server together     |
 | `npm run build`      | Build the frontend into `dist/`    |
 | `npm start`          | Run the production server          |
-| `npm test`           | API integration tests (28 of them) |
+| `npm test`           | Server and translation tests       |
 | `npm run lint`       | ESLint over the whole project      |
 | `npm run format`     | Prettier                           |
 | `npm run seed:admin` | Create or promote an administrator |
@@ -137,6 +137,13 @@ half-published chapter.
 **Updates.** A date and a message per language, stored as
 `content/updates/<lang>/<n>.txt` — the same format the site has always used.
 
+**Sharing.** The address to give people is `/read/<lang>/<chapter>`. It previews
+as that chapter wherever it is pasted and is what search engines index; the
+share button in the reader copies it. The `#reader?...` address in the bar opens
+the same chapter but always previews as the front page, because browsers never
+send that part to a server. New chapters also appear by themselves in
+`/sitemap.xml` and in an RSS feed per language, `/feed/<lang>.xml`.
+
 ---
 
 ## Accounts, comments and moderation
@@ -183,9 +190,9 @@ server/            Express API
   index.js           listens
   config.js          env parsing + fail-fast validation
   db.js              SQLite schema, pruning, audit log
-  middleware/        auth, errors, rate limiting, origin checks
-  routes/            auth, content, comments, admin
-  services/          users, comments, content, moderation
+  middleware/        auth, errors, rate limiting, origin checks, content guard
+  routes/            auth, content, comments, admin, pages (previews, feeds)
+  services/          users, comments, content, images, moderation
   tests/             integration tests
 src/                 Frontend
   main.js            bootstrap
@@ -194,7 +201,7 @@ src/                 Frontend
   components/        navbar, comments, toast
   pages/             home, chapters, reader, contact, auth, 404
   admin/             admin panel
-  i18n/              en, ja, pl, es, fr
+  i18n/              en, ja, pl, es, fr, ar
   styles/            tokens.css first, then base and per-page sheets
 content/             Chapters, updates, config.json (server reads and writes)
 public/              Static assets copied as-is (images, audio, favicon)
@@ -222,5 +229,7 @@ genuinely cannot be static — live in SQLite.
   why the anti-flash theme script is a separate file, `public/theme-init.js`.
 - Uploads are type- and size-checked, re-encoded through sharp (which strips
   metadata), and every write path is checked to stay inside `CONTENT_DIR`.
+- The pages of a chapter that is scheduled or archived are served to the author
+  only, by file address as well as through the API.
 - Moderation and admin actions are recorded in an audit log.
 - `npm audit --omit=dev` reports zero vulnerabilities.

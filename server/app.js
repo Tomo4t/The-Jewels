@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import config, { validateConfig } from './config.js';
 import { ensureContentSeeded } from './services/bootstrap.js';
 import { attachUser } from './middleware/auth.js';
+import { guardContent } from './middleware/content.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { generalLimiter, requireSameOrigin } from './middleware/security.js';
 import authRoutes from './routes/auth.js';
@@ -16,6 +17,7 @@ import commentRoutes from './routes/comments.js';
 import adminRoutes from './routes/admin.js';
 import notifyRoutes from './routes/notify.js';
 import newsletterRoutes from './routes/newsletter.js';
+import { machineRoutes, shellRoutes } from './routes/pages.js';
 
 validateConfig();
 
@@ -36,8 +38,8 @@ app.use(
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        fontSrc: ["'self'", 'data:'],
         // i.ytimg.com is for the newsletter preview only: a video block sends
         // the real YouTube thumbnail, and the preview has to show what the
         // email will show.
@@ -77,11 +79,12 @@ app.use('/api/notify', notifyRoutes);
 app.use('/api/admin/newsletters', newsletterRoutes);
 
 // --- published content ----------------------------------------------------
-// Chapter images and update files. Served with a long cache because uploads
-// always write new chapter directories rather than overwriting existing pages.
+// Chapter pages, updates and newsletter files. The guard decides who may have a
+// chapter's files, and how long they may be kept.
 
 app.use(
   '/content',
+  guardContent,
   express.static(config.contentDir, {
     index: false,
     dotfiles: 'ignore',
@@ -93,6 +96,9 @@ app.use(
   })
 );
 
+// Covers, link previews, the feed and what search engines ask for.
+app.use(machineRoutes);
+
 // --- frontend -------------------------------------------------------------
 
 const hasBuild = existsSync(join(config.distDir, 'index.html'));
@@ -101,22 +107,21 @@ if (hasBuild) {
   app.use(
     express.static(config.distDir, {
       index: false,
-      maxAge: '1y',
       setHeaders: (res, path) => {
-        // A year is right for hashed asset names, where a change means a new
-        // name. It is wrong for everything shipped under a fixed name, because
-        // a year is how long a browser would keep serving the old one.
-        if (path.endsWith('.html')) {
-          res.setHeader('Cache-Control', 'no-cache');
+        // The build puts a hash of the contents in everything under /assets, so
+        // a change is a new name and the old one can be kept for good.
+        if (path.startsWith(join(config.distDir, 'assets'))) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           return;
         }
-        // The service worker is the worst case: it decides how push behaves and
-        // is fetched by its own fixed name, so a cached copy pins that
-        // behaviour long after the file changed. theme-init runs before paint
-        // and sets the theme, so a stale copy is visible immediately.
-        if (/\/(sw|theme-init)\.js$/.test(path)) {
-          res.setHeader('Cache-Control', 'no-cache');
-        }
+        // Everything else keeps its name when it changes, and whatever is
+        // promised here is how long a browser goes on using the old one. The
+        // pages, the service worker (which decides how push behaves), the
+        // manifest and theme-init (which runs before paint) are checked every
+        // time; pictures and sounds can be a day behind. They were given a year,
+        // which is how long a redrawn icon would have taken to arrive.
+        const always = /\.html$|\.webmanifest$|[\\/](sw|theme-init)\.js$/.test(path);
+        res.setHeader('Cache-Control', always ? 'no-cache' : 'public, max-age=86400');
       },
     })
   );
@@ -124,16 +129,7 @@ if (hasBuild) {
   app.get('/admin', (_req, res) => res.sendFile(join(config.distDir, 'admin.html')));
   app.head('/admin', (_req, res) => res.sendFile(join(config.distDir, 'admin.html')));
 
-  // SPA fallback: anything that is not an API or content path renders the app.
-  // HEAD is included so health checks and crawlers do not get a 404.
-  app.use((req, res, next) => {
-    const readOnly = req.method === 'GET' || req.method === 'HEAD';
-    if (!readOnly || req.path.startsWith('/api/') || req.path.startsWith('/content/')) {
-      next();
-      return;
-    }
-    res.sendFile(join(config.distDir, 'index.html'));
-  });
+  app.use(shellRoutes);
 } else {
   app.get('/', (_req, res) => {
     res

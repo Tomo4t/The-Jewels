@@ -4,48 +4,41 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
+    <!-- Everything between these two markers is replaced by the server for each
+         address, so a link to a chapter previews as that chapter: see
+         server/routes/pages.js. What is written here is what a plain static
+         host shows. -->
+    <!-- share:start -->
     <title>The Jewels</title>
     <meta
       name="description"
-      content="Read The Jewels — an original webcomic. Free, multilingual, and updated chapter by chapter."
+      content="An original webcomic by Tomo. Free, multilingual, and updated chapter by chapter."
     />
-    <meta name="theme-color" content="#f4eee6" />
-    <meta name="color-scheme" content="light dark" />
-
-    <!-- Safari never rendered the 176 KB nine-image .ico: a PNG it will take.
-         The .ico stays for older Windows browsers that only read that. -->
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href="https://www.tomojw.com/" />
-
-    <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.tomojw.com/" />
     <meta property="og:site_name" content="The Jewels" />
+    <meta property="og:url" content="https://www.tomojw.com/" />
     <meta property="og:title" content="The Jewels" />
     <meta
       property="og:description"
       content="An original webcomic by Tomo. Free, multilingual, and updated chapter by chapter."
     />
-    <meta property="og:image" content="/images/HomeBackground.png" />
-    <meta property="og:locale" content="en_GB" />
-    <meta property="og:locale:alternate" content="ja_JP" />
-    <meta property="og:locale:alternate" content="pl_PL" />
-    <meta property="og:locale:alternate" content="es_ES" />
-    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:image" content="https://www.tomojw.com/images/HomeBackground.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="The Jewels" />
-    <meta name="twitter:description" content="An original webcomic by Tomo." />
-    <meta name="twitter:image" content="/images/HomeBackground.png" />
+    <!-- share:end -->
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="theme-color" content="#f4eee6" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Safari never rendered the .ico: a PNG it will take. The .ico stays for
+         older Windows browsers that only read that. -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Installing the site to a home screen, which on an iPhone is also the
+         only way it is allowed to send a notification. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
 
     <script src="/theme-init.js"></script>
   </head>
@@ -54,7 +47,7 @@
     <a class="skip-link" href="#page-content" data-i18n="nav.skipToContent">Skip to content</a>
 
     <div id="bg-image" aria-hidden="true">
-      <img src="/images/HomeBackground.png" alt="" decoding="async" />
+      <img src="/images/HomeBackground.webp" alt="" decoding="async" />
     </div>
     <canvas id="particle-canvas" aria-hidden="true"></canvas>
     <div id="gradient-overlay" aria-hidden="true"></div>
@@ -207,6 +200,7 @@
         <a href="#privacy" data-sound="ui" data-i18n="legal.privacy.title">Privacy</a>
         <a href="#terms" data-sound="ui" data-i18n="legal.terms.title">Terms</a>
         <a href="#contact" data-sound="ui" data-i18n="nav.contact">Contact</a>
+        <a href="/feed.xml" id="feed-link">RSS</a>
       </div>
     </footer>
 
