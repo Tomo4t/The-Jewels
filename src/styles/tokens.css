@@ -351,9 +351,29 @@
   --font-body:
     'Noto Sans JP Variable', 'Noto Sans Arabic Variable', system-ui, -apple-system, 'Segoe UI',
     sans-serif;
+
+  /* The name of the comic, and nothing longer: it is a face for a few words. */
+  --font-title: 'Reggae One', var(--font-body);
+
+  /* --- stones ------------------------------------------------------------ */
+  --ink: #2b1c33;
+  --gem-main: #9a5fd0;
+  --gem-ruby: #e0457b;
+  --gem-emerald: #1fae8e;
+  --gem-sapphire: #3b7de0;
+  --gem-topaz: #eeb22b;
+  --title-shadow: #d4af37;
 }
 
 html.dark {
+  --ink: #0f0b16;
+  --gem-main: #8b5cf0;
+  --gem-ruby: #e8528f;
+  --gem-emerald: #2cc7a8;
+  --gem-sapphire: #4a94f2;
+  --gem-topaz: #f2bd45;
+  --title-shadow: #7a4fcf;
+
   --gradient-home: linear-gradient(135deg, #7a4fcf, #3ccfcf);
   --gradient-contact: linear-gradient(135deg, #7a4fcf, #c19c52);
   --gradient-chapters: linear-gradient(135deg, #5784be, #be3ccf);

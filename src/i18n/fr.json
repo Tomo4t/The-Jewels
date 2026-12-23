@@ -51,7 +51,8 @@
     "continueReading": "Reprendre la lecture",
     "page": "Page",
     "previousUpdate": "Actualité précédente",
-    "nextUpdate": "Actualité suivante"
+    "nextUpdate": "Actualité suivante",
+    "startReading": "Commencer la lecture"
   },
   "chapters": {
     "title": "Chapitres",
