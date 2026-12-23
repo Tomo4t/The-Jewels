@@ -19,9 +19,12 @@ Then, on Railway:
 3. Set `SESSION_SECRET`, and `PUBLIC_ORIGIN` to `https://www.tomojw.com`. The
    optional settings (Resend, Google sign-in, Drive backups) are described in
    `.env.example`.
-4. Turn on volume backups. There were none the first time.
-5. Point the `www` record at Railway again, and turn off
-   `.github/workflows/pages.yml`.
+4. Put the old accounts back, if Railway no longer has them. The site saved
+   itself to Google Drive every week, in the folder "The Jewels backups"; the
+   last copy is from 28 October 2026, the day it was switched off. Unpack it and
+   put `jewels.db` and `content/` in `/data`.
+5. Point the `www` record at Railway again, take the custom domain out of the
+   repository's Pages settings, and turn off `.github/workflows/pages.yml`.
 6. Update the hosting lines in `src/pages/privacy.js`.
 
 Any computer that runs Docker works in place of Railway: see "Docker anywhere
