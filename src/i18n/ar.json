@@ -80,7 +80,13 @@
     "focusLeft": "وضع التركيز معطّل.",
     "zoom": "التكبير",
     "notTranslated": "لم يُترجم هذا الفصل إلى {language} بعد.",
-    "readIn": "اقرأه بـ{language}"
+    "readIn": "اقرأه بـ{language}",
+    "previousChapter": "الفصل السابق",
+    "nextChapter": "الفصل التالي",
+    "share": "مشاركة هذا الفصل",
+    "linkCopied": "تم نسخ الرابط.",
+    "linkNotCopied": "تعذّر نسخ الرابط.",
+    "caughtUp": "لقد قرأت كل ما صدر. ستظهر الفصول الجديدة هنا."
   },
   "contact": {
     "title": "جميع حسابات المؤلف الرسمية",

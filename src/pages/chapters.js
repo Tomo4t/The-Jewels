@@ -55,7 +55,7 @@ const chapterCard = (chapter, lang) => {
 
   const cover = `
     <img src="${escapeHTML(chapter.cover)}" alt="" aria-hidden="true"
-         loading="lazy" decoding="async" width="300" height="425">`;
+         loading="lazy" decoding="async" width="480" height="711">`;
 
   // Not out yet: the same shelf slot, but a panel rather than a link. There is
   // nothing behind it to open, and a link that refuses to open is worse than

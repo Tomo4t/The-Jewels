@@ -80,7 +80,13 @@
     "focusLeft": "Modo enfoque desactivado.",
     "zoom": "Zoom",
     "notTranslated": "Este capítulo todavía no está traducido al {language}.",
-    "readIn": "Leerlo en {language}"
+    "readIn": "Leerlo en {language}",
+    "previousChapter": "Capítulo anterior",
+    "nextChapter": "Capítulo siguiente",
+    "share": "Compartir este capítulo",
+    "linkCopied": "Enlace copiado.",
+    "linkNotCopied": "No se pudo copiar el enlace.",
+    "caughtUp": "Ya estás al día. Los capítulos nuevos aparecerán aquí."
   },
   "contact": {
     "title": "Todas las redes oficiales del creador",

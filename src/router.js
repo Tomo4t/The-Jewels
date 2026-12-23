@@ -1,4 +1,5 @@
 import { t } from './lib/i18n.js';
+import { announce } from './lib/dom.js';
 import { applyRouteGradient } from './lib/gradient.js';
 
 /**
@@ -17,6 +18,11 @@ let outlet = null;
 let currentRoute = null;
 let currentCleanup = null;
 let renderToken = 0;
+// The address last drawn. Null until the first page is up: opening the site is
+// not a navigation, and should not move focus past the skip link. Drawing the
+// same address again is not one either -- that is a change of language, made from
+// a menu the reader is still standing in.
+let drawn = null;
 
 export function registerRoute(name, loader) {
   routes.set(name, loader);
@@ -104,13 +110,34 @@ async function render() {
     document.body.dataset.activeRoute = resolved;
     applyRouteGradient(resolved);
 
-    if (typeof page.mount === 'function') {
-      currentCleanup = (await page.mount(params, outlet)) || null;
-    }
+    // Before mount, not after: a page's mount can be waiting on the network,
+    // and by the time that answers the reader has started scrolling. Doing it
+    // then threw them back to the top of the page they were halfway down.
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (typeof page.title === 'function') {
       document.title = `${page.title(params)} · The Jewels`;
     } else {
       document.title = 'The Jewels';
+    }
+    const address = window.location.hash;
+    if (drawn !== null && drawn !== address) {
+      // A page swapped in by script says nothing to a screen reader, and leaves
+      // the keyboard on a link that no longer exists.
+      outlet.focus({ preventScroll: true });
+      announce(document.title);
+    }
+    drawn = address;
+
+    if (typeof page.mount === 'function') {
+      const cleanup = (await page.mount(params, outlet)) || null;
+      // Left again before this page had finished setting itself up. Its
+      // listeners are live and nobody is going to come back for them: that is
+      // how the arrow keys went on turning pages of a comic no longer on screen.
+      if (token !== renderToken) {
+        cleanup?.();
+        return;
+      }
+      currentCleanup = cleanup;
     }
   } catch (err) {
     console.error(`[router] "${resolved}" failed to render`, err);
@@ -118,8 +145,6 @@ async function render() {
   } finally {
     if (token === renderToken) outlet.removeAttribute('aria-busy');
   }
-
-  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 export function initRouter(target) {
