@@ -256,20 +256,6 @@ body {
   max-width: 100%;
 }
 
-.nav-gem {
-  width: 0.95em;
-  height: 1em;
-  overflow: visible;
-  vertical-align: -0.12em;
-}
-
-.nav-gem-body {
-  fill: var(--gem-main);
-  stroke: var(--ink);
-  stroke-width: 16;
-  stroke-linejoin: round;
-}
-
 /* ICON BUTTONS */
 .icon-btn {
   background: none;

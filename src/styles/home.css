@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Home: the welcome, the chapter cards and the updates panel
+   Home: the welcome with the chapter cards beside it, and the updates panel
    ========================================================================== */
 
 /* === Layout === */
@@ -13,9 +13,9 @@
 /* === Welcome === */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(1rem, 4vw, 3rem);
+  gap: clamp(1.5rem, 5vw, 4rem);
   width: 100%;
   max-width: 66rem;
   margin: 0 auto;
@@ -24,19 +24,11 @@
 
 .hero-title {
   margin: 0;
-  font-family: var(--font-title);
-  font-weight: 400;
-  font-size: clamp(4rem, 10.5vw, 8.25rem);
-  line-height: 0.94;
-  letter-spacing: -0.01em;
-  /* One word to a line, however wide the column. */
-  max-width: 4.2em;
+  font-weight: 800;
+  font-size: clamp(3rem, 7.5vw, 5.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   color: var(--color-updates-heading);
-  text-shadow:
-    0.012em 0.012em 0 var(--title-shadow),
-    0.024em 0.024em 0 var(--title-shadow),
-    0.036em 0.036em 0 var(--title-shadow),
-    0.048em 0.048em 0 var(--title-shadow);
 }
 
 .hero-story {
@@ -62,16 +54,18 @@
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.9rem;
-  /* On the row, because the buttons' own shadows would be clipped with them. */
-  filter: drop-shadow(0 4px 0 rgb(0 0 0 / 22%));
+  gap: 0.8rem;
 }
 
-.hero-art {
-  max-width: 32rem;
-  width: 100%;
-  justify-self: center;
-  filter: drop-shadow(0 14px 18px rgb(0 0 0 / 22%));
+.hero-actions .button {
+  min-height: 3rem;
+  padding: 0.65rem 1.6rem;
+  text-decoration: none;
+}
+
+/* Held in place but not offered until there is a chapter for it to open. */
+.hero-actions .is-pending {
+  visibility: hidden;
 }
 
 @media (max-width: 720px) {
@@ -79,17 +73,11 @@
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     text-align: center;
-    gap: 0.75rem;
-  }
-
-  .hero-art {
-    order: -1;
-    max-width: min(17rem, 68vw);
+    gap: 2rem;
   }
 
   .hero-title {
-    margin-inline: auto;
-    font-size: clamp(4rem, 21vw, 6rem);
+    font-size: clamp(3rem, 15vw, 4.5rem);
   }
 
   .hero-story,
@@ -118,8 +106,6 @@
   flex: 1 1 0;
   min-width: 0;
   max-width: 19rem;
-  position: relative;
-  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 24%));
 }
 
 .updates-box {
@@ -139,9 +125,8 @@
   flex-wrap: nowrap;
   align-items: flex-start;
   justify-content: center;
-  gap: clamp(0.75rem, 4vw, 3rem);
-  max-width: 62rem;
-  margin: 0 auto;
+  gap: clamp(0.75rem, 2.5vw, 1.75rem);
+  width: 100%;
 }
 
 .updates-box h2 {
@@ -278,32 +263,20 @@
 }
 
 .cover-card {
-  --cut: 1.5rem;
   display: block;
+  position: relative;
   width: 100%;
   max-width: 19rem;
   margin: 0 auto;
-  padding: 5px;
-  background: var(--ink);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
   text-decoration: none;
   transition: transform var(--transition-base);
 }
 
-.cover-face {
-  --cut: 1.35rem;
-  position: relative;
-  display: block;
-  overflow: hidden;
-}
-
 .cover-card:hover {
   transform: translateY(-4px);
-}
-
-.cover-card:focus-visible {
-  outline: none;
-  border-radius: 0;
-  background: var(--color-focus);
 }
 
 .cover-title {
